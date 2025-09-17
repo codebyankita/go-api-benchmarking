@@ -1,0 +1,25 @@
+syntax = "proto3";
+package feature;
+option go_package = "./feature";
+
+message Point {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+message Feature {
+  string name = 1;
+  Point location = 2;
+}
+
+message GetFeatureRequest {
+  string name = 1;
+}
+
+message GetFeatureResponse {
+  Feature feature = 1;
+}
+
+service FeatureService {
+  rpc GetFeature(GetFeatureRequest) returns (GetFeatureResponse) {}
+}

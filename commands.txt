@@ -1,0 +1,47 @@
+# Setup Commands
+
+1. Initialize Go module
+   Command: go mod init go-api-benchmarking
+   Explanation: Creates go.mod for dependency management.
+
+2. Install dependencies
+   Command: go mod tidy
+   Explanation: Downloads grpc, mongo-driver, and other dependencies.
+
+3. Generate gRPC code
+   Command: protoc --go_out=. --go-grpc_out=. proto/feature.proto
+   Explanation: Compiles feature.proto to Go stubs. Requires protoc (e.g., `brew install protobuf`).
+
+4. Generate TLS certificates
+   Command: openssl req -x509 -newkey rsa:4096 -nodes -out cert.pem -keyout key.pem -days 365 -subj "/CN=localhost"
+   Explanation: Creates self-signed certs for HTTPS/gRPC+TLS testing.
+
+5. Start MongoDB
+   Command: docker run -d -p 27017:27017 --name mongo mongo:latest
+   Explanation: Runs MongoDB container on port 27017.
+
+# Runtime Commands
+
+6. Run server
+   Command: go run server.go
+   Explanation: Starts HTTP (8080), HTTPS (8443), and gRPC (50051) servers.
+
+# Benchmarking Commands
+
+7. Run Go benchmarks
+   Command: go test -bench=. -benchmem -benchtime=30s
+   Explanation: Runs all benchmarks for 30s, showing memory usage.
+
+8. Load test HTTP/HTTPS
+   Command: wrk -t12 -c400 -d30s https://localhost:8443/feature?name=test-feature --latency
+   Explanation: Tests HTTPS with 12 threads, 400 connections. Use http://localhost:8080 for HTTP.
+
+9. Load test gRPC
+   Command: ghz --insecure --call=feature.FeatureService.GetFeature --data '{"name":"test-feature"}' -n 10000 -c 100 localhost:50051
+   Explanation: Benchmarks gRPC with 10k requests. Use --cacert=cert.pem for TLS.
+
+# Cleanup
+
+10. Stop MongoDB
+    Command: docker stop mongo && docker rm mongo
+    Explanation: Stops and removes MongoDB container.
